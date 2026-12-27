@@ -46,10 +46,14 @@ main h1,main>h2{text-shadow:0 0 6px #FF7900,0 0 12px #FF7900,0 0 18px #FF7900}
 select{font:700 16px Barlow,sans-serif;padding:6px;border-radius:8px}
 @media(max-width:899px){.card.jogo{padding:0 0 14px;margin-left:-16px;margin-right:-16px;border-radius:0}.jogo .foto{border-radius:0}.jogo>div:last-child{padding:0 14px}.jogo>.palco{padding-right:4px}}
 .pc{border-radius:10px;padding:2px 10px}.nota.pc{padding:8px}.verm{background:#c62828;color:#fff}.amar{background:#ffd600;color:#061B3A}.verd{background:#1b7f3b;color:#fff}
+#fogo{font-size:18px}
+.fg{display:flex;flex-direction:column;align-items:center;max-width:110px;text-align:center}.fg small{margin:0;font-size:11px;line-height:1.1;color:#72C7F5}
+.av{width:32px;height:32px;border-radius:50%;object-fit:cover;background:#72C7F5;color:#061B3A;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;flex:none}.quem{display:flex;align-items:center;gap:8px}.tag{margin:0;border:1px solid;border-radius:6px;padding:0 5px;font-size:11px}
+.fw{position:relative;min-width:0}.fw>.foto{width:100%}.palco.fw>.foto{width:auto}.timer{position:absolute;top:8px;left:8px;min-width:30px;padding:2px 7px;border-radius:999px;background:#061B3A;color:#fff;font:700 15px Barlow,sans-serif;text-align:center}@media(max-width:899px){.jogo .foto{object-fit:cover;height:46vh}}
 </style>
 </head>
 <body>
-<header><span class="logo">MEDE QUANTO?</span><nav><select id="lg" aria-label="Idioma / Language" onchange="mudar(this.value)" style="font:700 15px Barlow,sans-serif;padding:6px;border-radius:8px;max-width:100%"><option value="pt">🇧🇷 Português (Brasil)</option><option value="en">🇺🇸 English (United States)</option><option value="es">🇪🇸 Español (España)</option><option value="fr">🇫🇷 Français (France)</option></select><button onclick="inicio()">Início</button><button onclick="estat()">Estatísticas</button></nav></header>
+<header><span class="logo">MEDE QUANTO?</span><span class="fg"><b id="fogo">🔥 0</b><small>Dias consecutivos que você joga</small></span><nav><select id="lg" aria-label="Idioma / Language" onchange="mudar(this.value)" style="font:700 15px Barlow,sans-serif;padding:6px;border-radius:8px;max-width:100%"><option value="pt">🇧🇷 Português (Brasil)</option><option value="en">🇺🇸 English (United States)</option><option value="es">🇪🇸 Español (España)</option><option value="fr">🇫🇷 Français (France)</option></select><button onclick="inicio()">Início</button><button onclick="ranking()">Ranking</button><button onclick="estat()">Estatísticas</button></nav></header>
 <main id="app"></main>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -272,12 +276,13 @@ const feito=()=>hist.find(x=>x.d===hoje());
 const foto=q=>q.url?`<img class="foto" src="${q.url}" alt="Foto: ${q.nome}">`:'<div class="card">A foto não carregou. Ela só aparece com o site aberto fora do Claude e com internet.</div>';
 function inicio(){
  sair();
+ acender();
  const f=feito();
  app.innerHTML=`<h1>Você tem noção de altura?</h1><div class="card">Olhe a foto, pense no tamanho real e digite a altura em metros.</div>
- <button class="btn" onclick="jogar(${!!f})">${f?'Jogar de novo':'Jogar agora'}</button><button class="btn" onclick="amigos()">Jogar com amigos</button>
+ <button class="btn" onclick="jogar(${!!f})">${f?'Jogar de novo':'Jogar agora'}</button><button class="btn" onclick="amigos()">Jogar com amigos</button><button class="btn" onclick="comBots()">Jogar com bots</button>
  ${f?`<button class="btn" onclick="todos()">Ver resultado do dia</button>`:''}
  <div class="card"><h2>Como jogar</h2><ol><li>Veja a foto.</li><li>Digite a altura em números inteiros. Toque na unidade para trocar.</li><li>Confirme. Você tem uma tentativa.</li></ol>São 5 perguntas por dia. Quanto mais perto, maior a pontuação (até 100%).</div>
- <div class="card"><h2>Ranking</h2>Diário, semanal e entre amigos: em breve.</div>`;
+ <button class="btn" onclick="ranking()">🏆 Ranking</button>`;
 }
 async function jogar(t){
  treino=t;r=[];
@@ -303,7 +308,7 @@ function responder(){
  const q=Q[i],R=q.h<10?Math.round(q.h/U[un][1]):Math.round(q.h/U[un][1]/10)*10,p=Math.max(0,100*(1-Math.abs(v-R)/R));
  r.push(p);if(p>=75)som();
  if(!treino){try{localStorage.setItem('mq-parcial',JSON.stringify({d:hoje(),p:r}))}catch(e){}}
-  if(r.length===5){hist.push({d:hoje(),p:r});try{localStorage.setItem('mq-hist',JSON.stringify(hist))}catch(e){}}
+  if(r.length===5){hist.push({d:hoje(),p:r});try{localStorage.setItem('mq-hist',JSON.stringify(hist))}catch(e){}publicar();acender(true);}
  app.innerHTML=`<h2>Rodada ${i+1} de 5</h2><div class="card jogo"><div class="palco">${foto(q)}${boneco(q)}</div><div><div class="nota">${fmt(p)}</div>
  <p>Medida aproximada: <b>${num(R)} ${un}</b>${un==='m'?'':` (${num(q.h)} m)`}<br>Sua estimativa: ${num(v)} ${un}<small><a style="color:inherit" target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/File:${encodeURIComponent(q.file)}">Foto: Wikipédia (autor e licença)</a></small></p>
  <button class="btn" id="prox">${i<4?'Próxima pergunta':'Ver resultado'}</button></div></div>`;
@@ -337,6 +342,47 @@ function fim(p){
 function todos(){
  app.innerHTML='<h2>Resultados de hoje</h2>'+(feito()?'':'<div class="card">Um novo dia começou. Ainda não há resultados hoje.</div>')+hist.filter(x=>x.d===hoje()).map((x,n)=>`<div class="card"><div class="linha"><b>Partida ${n+1} · ${x.d.split('-').reverse().join('/')}</b><b>${fmt(media(x.p))}</b></div>${x.p.map((v,k)=>`<div class="linha"><span>Pergunta ${k+1}</span><span>${fmt(v)}</span></div>`).join('')}</div>`).reverse().join('')+'<button class="btn" onclick="jogar(true)">Jogar de novo</button>';
  scrollTo(0,0);
+}
+function acender(jogou){
+ let n=0;try{let f=JSON.parse(localStorage.getItem('mq-fogo2'))||{};const h=hoje(),o=new Date();o.setDate(o.getDate()-1);const on=o.toLocaleDateString('sv');
+ if(jogou&&f.d!==h){f={d:h,n:f.d===on?f.n+1:1};localStorage.setItem('mq-fogo2',JSON.stringify(f))}
+ n=f.d===h||f.d===on?f.n:0}catch(e){}
+ document.getElementById('fogo').textContent='🔥 '+n;
+}
+const vitorias=()=>{try{return JSON.parse(localStorage.getItem('mq-amigos'))||{}}catch(e){return {}}};
+// Cole aqui o endereço do Realtime Database (sem barra no final)
+const DB='https://medequanto-default-rtdb.firebaseio.com';
+const ler=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+const gravar=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+function uid(){let u=ler('mq-uid');if(!u){u=Math.random().toString(36).slice(2,12);gravar('mq-uid',u)}return u}
+async function publicar(){const n=ler('mq-nome'),f=feito();if(!DB||!n||!f)return;try{await fetch(`${DB}/rank/${f.d}/${uid()}.json`,{method:'PUT',body:JSON.stringify({n,m:media(f.p),f:ler('mq-foto')})})}catch(e){}}
+const NB='Ana Bruno Carla Diego Elisa Felipe Gabi Hugo Iara João Kaio Lara Marcos Nina Otávio Paula Rafa Sofia Tiago Vitória'.split(' ');
+function bots(q,seed){let x=0;for(const c of seed)x=(x*31+c.charCodeAt(0))>>>0;return Array.from({length:q},(_,k)=>{x=(x*1664525+1013904223)>>>0;return {n:`${NB[k%20]} ${Math.floor(k/20)+1}`,m:20+x/4294967296*70,bot:true}})}
+function avatar(x){return /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.f||'')?`<img class="av" src="${x.f}" alt="">`:`<i class="av">${esc(String(x.n)[0]||'?')}</i>`}
+const top100=(o,seed)=>{const l=Object.values(o);return l.concat(bots(Math.max(0,100-l.length),seed)).sort((a,b)=>b.m-a.m).slice(0,100).map((x,k)=>`<div class="linha"><span class="quem">${k+1}º ${avatar(x)} ${esc(x.n)}</span><b>${fmt(+x.m)}</b></div>`).join('')};
+async function mundial(){
+ const el=$('glob');el.innerHTML='<p>Carregando…</p>';
+ const dias=[...Array(7)].map((_,k)=>{const o=new Date();o.setDate(o.getDate()-k);return o.toLocaleDateString('sv')});
+ let res=dias.map(()=>({})),aviso='';
+ if(DB){await publicar();try{res=await Promise.all(dias.map(async d=>{const r=await fetch(`${DB}/rank/${d}.json`);if(!r.ok)throw 0;return (await r.json())||{}}))}catch(e){aviso='Não foi possível carregar o ranking.'}}
+ else{aviso='O ranking on-line ainda não foi ativado.';hist.forEach(h=>{const k=dias.indexOf(h.d);if(k>=0&&!res[k].eu)res[k].eu={n:ler('mq-nome')||'Você',m:media(h.p),f:ler('mq-foto')}})}
+ const semana={};res.forEach(d=>Object.entries(d).forEach(([id,x])=>{if(!semana[id]||x.m>semana[id].m)semana[id]=x}));
+ el.innerHTML=`<p>${aviso}</p><p><small>O ranking é completado com jogadores virtuais.</small></p><h2>Hoje</h2>${top100(res[0],dias[0])}<h2 style="margin-top:20px">Semana</h2>${top100(semana,'s'+dias[0])}`;
+}
+function foto100(input){
+ const arq=input.files[0];if(!arq)return;const img=new Image(),url=URL.createObjectURL(arq);
+ img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=64;const l=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-l)/2,(img.height-l)/2,l,l,0,0,64,64);gravar('mq-foto',c.toDataURL('image/jpeg',.7));URL.revokeObjectURL(url);ranking()};
+ img.src=url;
+}
+function salvarNome(){const n=$('apelido').value.trim().slice(0,16);if(!n)return;gravar('mq-nome',n);mundial()}
+function ranking(){
+ sair();
+ const o=new Date();o.setDate(o.getDate()-6);const ini=o.toLocaleDateString('sv');
+ const lin=(a,b)=>`<div class="linha"><span>${a}</span><b>${b}</b></div>`;
+ const top=l=>l.map(x=>({d:x.d,m:media(x.p)})).sort((a,b)=>b.m-a.m).slice(0,5).map((x,k)=>lin(`${k+1}º · ${x.d.split('-').reverse().join('/')}`,fmt(x.m))).join('')||'<p>Ainda não há partidas.</p>';
+ const am=Object.entries(vitorias()).sort((a,b)=>b[1]-a[1]).map(([n,v],k)=>lin(`${k+1}º ${esc(n)}`,'🏆 '+v)).join('')||'<p>Ainda não há partidas.</p>';
+ app.innerHTML=`<h2>Ranking</h2><div class="card"><h2>Todos os jogadores</h2><label for="apelido">Seu nome</label><input id="apelido" maxlength="16" oninput="gravar('mq-nome',this.value.trim())" value="${esc(ler('mq-nome'))}"><p><label for="fp">Foto de perfil</label> ${ler('mq-foto')?avatar({n:'',f:ler('mq-foto')}):''}<br><input type="file" id="fp" accept="image/*" onchange="foto100(this)" style="max-width:100%"></p><button class="btn" onclick="salvarNome()">Entrar no ranking</button><p>Vale a primeira partida do dia.</p><div id="glob"></div></div><div class="card"><h2>Meus melhores de hoje</h2>${top(hist.filter(x=>x.d===hoje()))}</div><div class="card"><h2>Meus melhores da semana</h2>${top(hist.filter(x=>x.d>=ini))}</div><div class="card"><h2>Vitórias com amigos</h2>${am}</div>`;
+ mundial();
 }
 function estat(){
  sair();
@@ -388,7 +434,14 @@ function entrar(){
   c.on('close',()=>{if(S===eu&&!eu.acabou)amigos('A sala foi encerrada.')})});
 }
 function enviar(m){Object.values(S.c).forEach(c=>c.send(m));receber(m)}
-function sala(){enviar({k:'sala',code:S.code,sec:S.sec,qt:S.qt,nomes:Object.values(S.j).map(x=>({n:x.n,ok:!!x.ok}))})}
+const NIV={'Fácil':[20,60],'Intermediário':[50,80],'Difícil':[75,93],'Impossível':[97,100]};
+function comBots(){sair();tela(`<h2>Jogar com bots</h2><div class="card">Escolha o nível.${Object.keys(NIV).map(n=>`<button class="btn" onclick="iniciarBots('${n}')">${n}</button>`).join('')}</div>`)}
+async function iniciarBots(n){
+ const eu=S={host:true,ini:true,bots:NIV[n],sec:30,qt:5,i:-1,c:{},j:{eu:{n:ler('mq-nome')||'Você',soma:0},b1:{n:'Bot Ana',soma:0},b2:{n:'Bot Léo',soma:0},b3:{n:'Bot Bia',soma:0}}};
+ tela('<div class="card">Carregando as fotos…</div>');
+ const q=await sortear(String(Math.random()),eu.qt);if(S!==eu)return;eu.qs=q;proxima();
+}
+function sala(){enviar({k:'sala',code:S.code,sec:S.sec,qt:S.qt,nomes:Object.entries(S.j).map(([id,x])=>({n:x.n,ok:!!x.ok,h:id==='eu'}))})}
 function pronto(){S.pronto=true;S.con.send({k:'pronto'});$('bp').disabled=true}
 async function comecar(){
  const eu=S;if(eu.ini||Object.keys(eu.j).length<2||Object.entries(eu.j).some(([id,x])=>id!=='eu'&&!x.ok))return;eu.ini=true;tela('<div class="card">Carregando as fotos…</div>');
@@ -398,6 +451,7 @@ async function comecar(){
 function proxima(){
  S.i++;if(S.i>=S.qs.length)return enviar({k:'fim',t:placar()});
  S.resp={};S.aberta=true;
+ if(S.bots){const [a,b]=S.bots;Object.keys(S.j).forEach(id=>{if(id!=='eu')S.resp[id]=a+Math.random()*(b-a)})}
  enviar({k:'q',i:S.i,total:S.qs.length,sec:S.sec,q:S.qs[S.i]});
  S.lim=setTimeout(fechar,S.sec*1000+2000);
 }
@@ -406,17 +460,18 @@ function conferir(){if(Object.keys(S.j).every(id=>id in S.resp))fechar()}
 function fechar(){
  if(!S||!S.aberta)return;S.aberta=false;clearTimeout(S.lim);
  for(const id in S.j)S.j[id].soma+=S.resp[id]||0;
- enviar({k:'res',q:S.qs[S.i],t:placar(),ultima:S.i===S.qs.length-1});
+ enviar({k:'res',q:S.qs[S.i],t:placar()});
+ S.lim=setTimeout(proxima,5000);
 }
-const placar=()=>Object.values(S.j).map(x=>({n:x.n,m:x.soma/(S.i<S.qs.length?S.i+1:S.qs.length)})).sort((a,b)=>b.m-a.m);
-const tabela=t=>t.map((x,n)=>`<div class="linha"><span>${n+1}. ${esc(x.n)}</span><b>${fmt(x.m)}</b></div>`).join('');
+const placar=()=>Object.entries(S.j).map(([id,x])=>({n:x.n,h:id==='eu',m:x.soma/(S.i<S.qs.length?S.i+1:S.qs.length)})).sort((a,b)=>b.m-a.m);
+const tabela=t=>t.map((x,n)=>`<div class="linha"><span>${n+1}. ${x.h?'👑 ':''}${esc(x.n)}</span><b>${fmt(x.m)}</b></div>`).join('');
 function receber(m){
  clearInterval(S.rel);
  if(m.k==='cheia')return amigos('A partida desta sala já começou.');
- if(m.k==='sala')tela(`<h2>Sala de espera</h2><div class="card"><span>Código da sala</span><div class="nota">${esc(m.code)}</div><p>⏱ ${+m.sec} s · ❓ ${+m.qt}</p>${m.nomes.map(x=>`<div class="linha"><span>${esc(x.n)}</span>${x.ok?'<b>✅ <span>Pronto</span></b>':''}</div>`).join('')}${S.host?`<button class="btn" onclick="comecar()"${m.nomes.length<2||m.nomes.slice(1).some(x=>!x.ok)?' disabled style="opacity:.5"':''}>Começar jogo</button>`:`<button class="btn" id="bp" onclick="pronto()"${S.pronto?' disabled style="opacity:.5"':''}>Estou Pronto</button>`}<p>${m.nomes.length<2?'Aguardando pelo menos 2 jogadores.':m.nomes.slice(1).some(x=>!x.ok)?'Aguardando todos ficarem prontos.':S.host?'':'Aguardando quem criou a sala começar.'}</p></div>`);
+ if(m.k==='sala')tela(`<h2>Sala de espera</h2><div class="card"><span>Código da sala</span><div class="nota">${esc(m.code)}</div><p>⏱ ${+m.sec} s · ❓ ${+m.qt}</p>${m.nomes.map(x=>`<div class="linha"><span>${x.h?'👑 ':''}${esc(x.n)}</span>${x.ok?'<b>✅ <span>Pronto</span></b>':''}</div>`).join('')}${S.host?`<button class="btn" onclick="comecar()"${m.nomes.length<2||m.nomes.slice(1).some(x=>!x.ok)?' disabled style="opacity:.5"':''}>Começar jogo</button>`:`<button class="btn" id="bp" onclick="pronto()"${S.pronto?' disabled style="opacity:.5"':''}>Estou Pronto</button>`}<p>${m.nomes.length<2?'Aguardando pelo menos 2 jogadores.':m.nomes.slice(1).some(x=>!x.ok)?'Aguardando todos ficarem prontos.':S.host?'':'Aguardando quem criou a sala começar.'}</p></div>`);
  if(m.k==='q'){
   const q=m.q,i=m.i;let resta=m.sec,foi=false;
-  tela(`<h2>Rodada ${i+1} / ${m.total}</h2><div class="card jogo">${foto(q)}<div><div class="nota" id="rel">${resta}</div><p><b>Qual é a altura: ${lang==='pt'?q.nome:q.t}?</b><small>${q.cat}</small></p><label for="e">Sua estimativa em metros</label><input id="e" inputmode="numeric" autocomplete="off"><button class="btn" id="ok">Confirmar</button></div></div>`);
+  tela(`<h2>Rodada ${i+1} / ${m.total}</h2><div class="card jogo"><div class="fw">${foto(q)}<span class="timer" id="rel">${resta}</span></div><div><p><b>Qual é a altura: ${lang==='pt'?q.nome:q.t}?</b><small>${q.cat}</small></p><label for="e">Sua estimativa em metros</label><input id="e" inputmode="numeric" autocomplete="off"><button class="btn" id="ok">Confirmar</button></div></div>`);
   const mandar=fim=>{
    const t=$('e').value.trim(),ok=/^\d+$/.test(t);if(foi||(!ok&&!fim))return;foi=true;
    const p=ok?Math.max(0,100*(1-Math.abs(+t-q.h)/q.h)):0;
@@ -428,8 +483,9 @@ function receber(m){
   S.rel=setInterval(()=>{resta=Math.max(0,Math.ceil((fimEm-Date.now())/1000));$('rel').textContent=resta;if(!resta){clearInterval(S.rel);mandar(true)}},250);
  }
  if(m.k==='res'&&S.meu>=75)som();
- if(m.k==='res')tela(`<h2>Placar</h2><div class="card jogo"><div class="palco">${foto(m.q)}${boneco(m.q)}</div><div><p><span>Medida aproximada: </span><b>${num(m.q.h)} m</b></p>${tabela(m.t)}${S.host?`<button class="btn" onclick="proxima()">${m.ultima?'Ver vencedor':'Próxima pergunta'}</button>`:'<p>Aguardando quem criou a sala continuar.</p>'}</div></div>`);
- if(m.k==='fim'){S.acabou=true;const top=m.t.filter(x=>x.m===m.t[0].m).map(x=>esc(x.n)).join(' + ');tela(`<h2>Fim de jogo</h2><div class="card"><div class="nota">🏆</div><h2>${top}</h2>${tabela(m.t)}<button class="btn" onclick="amigos()">Jogar de novo</button></div>`)}
+ if(m.k==='res')tela(`<h2>Placar</h2><div class="card jogo"><div class="palco fw">${foto(m.q)}${boneco(m.q)}<span class="timer" id="seg">5</span></div><div><p><span>Medida aproximada: </span><b>${num(m.q.h)} m</b></p>${tabela(m.t)}</div></div>`);
+ if(m.k==='res'){let n=5;S.rel=setInterval(()=>{const e=$('seg');if(e&&n>0)e.textContent=--n},1000)}
+ if(m.k==='fim'){S.acabou=true;acender(true);const v=vitorias();m.t.filter(x=>!S.bots&&x.m===m.t[0].m).forEach(x=>v[x.n]=(Object.hasOwn(v,x.n)?v[x.n]:0)+1);try{localStorage.setItem('mq-amigos',JSON.stringify(v))}catch(e){}const top=m.t.filter(x=>x.m===m.t[0].m).map(x=>esc(x.n)).join(' + ');tela(`<h2>Fim de jogo</h2><div class="card"><div class="nota">🏆</div><h2>${top}</h2>${tabela(m.t)}<button class="btn" onclick="${S.bots?'comBots':'amigos'}()">Jogar de novo</button></div>`)}
 }
 let lang='pt';try{lang=localStorage.getItem('mq-lang')||'pt'}catch(e){}
 const LOC={pt:'pt-BR',en:'en-US',es:'es-ES',fr:'fr-FR'};
@@ -519,6 +575,25 @@ Aguardando quem criou a sala continuar.|Waiting for the host.|Esperando al anfit
 Ver vencedor|See the winner|Ver ganador|Voir le vainqueur
 Fim de jogo|Game over|Fin del juego|Fin de partie
 Placar|Scoreboard|Marcador|Classement
+Vitórias com amigos|Wins with friends|Victorias con amigos|Victoires entre amis
+Ainda não há partidas.|No games yet.|Aún no hay partidas.|Aucune partie.
+Hoje|Today|Hoy|Aujourd’hui
+Semana|Week|Semana|Semaine
+Dias consecutivos que você joga|Days in a row you play|Días consecutivos que juegas|Jours consécutifs de jeu
+Todos os jogadores|All players|Todos los jugadores|Tous les joueurs
+Entrar no ranking|Join the ranking|Entrar en el ranking|Rejoindre le classement
+Vale a primeira partida do dia.|Your first game of the day counts.|Cuenta la primera partida del día.|La première partie du jour compte.
+Meus melhores de hoje|My best today|Mis mejores de hoy|Mes meilleurs du jour
+Meus melhores da semana|My best this week|Mis mejores de la semana|Mes meilleurs de la semaine
+O ranking on-line ainda não foi ativado.|Online ranking is not active yet.|El ranking en línea aún no está activo.|Le classement en ligne n’est pas encore actif.
+Foto de perfil|Profile photo|Foto de perfil|Photo de profil
+Jogar com bots|Play against bots|Jugar contra bots|Jouer contre des bots
+Escolha o nível.|Choose a level.|Elige el nivel.|Choisissez le niveau.
+Fácil|Easy|Fácil|Facile
+Intermediário|Intermediate|Intermedio|Intermédiaire
+Difícil|Hard|Difícil|Difficile
+Impossível|Impossible|Imposible|Impossible
+O ranking é completado com jogadores virtuais.|The ranking is filled with virtual players.|El ranking se completa con jugadores virtuales.|Le classement est complété par des joueurs virtuels.
 Qual será sua pontuação?|What will you score?|¿Cuál será tu puntuación?|Quel sera votre score ?`.split('\n').map(l=>l.split('|')).sort((a,b)=>b[0].length-a[0].length);
 function trad(t){const k=['pt','en','es','fr'].indexOf(lang);if(k<1)return t;const out=[];TX.forEach((r,n)=>{if(t.includes(r[0])){t=t.split(r[0]).join('\u0001'+out.length+'\u0002');out.push(r[k])}});return t.replace(/\u0001(\d+)\u0002/g,(m,n)=>out[n])}
 function traduzir(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement.closest('script,#lg'))continue;if(n._t!==n.nodeValue)n._o=n.nodeValue;n.nodeValue=n._t=trad(n._o)}document.documentElement.lang=LOC[lang]}
