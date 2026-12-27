@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mede Quanto?</title>
+<meta name="claude:search" content="Mede Quanto? é um jogo em português de estimar alturas. São cinco perguntas por dia, com pontuação proporcional à precisão. Visual laranja e azul-marinho.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Barlow:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--lar:#FF7900;--mar:#061B3A;--cla:#72C7F5;--fundo:#FF7900;--card:#fff;--txt:#061B3A;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--fundo:#e56d00;--card:#0d2a52;--txt:#fff}}
+:root[data-theme="dark"]{--fundo:#e56d00;--card:#0d2a52;--txt:#fff}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--fundo);color:var(--mar);font:500 19px/1.55 Barlow,system-ui,sans-serif}
+header{background:var(--mar);color:#fff;position:sticky;top:env(safe-area-inset-top,0px);display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:10px 16px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--mar);z-index:2}
+.logo,h1,h2,.nota{font-family:'Barlow Condensed',Impact,sans-serif;font-weight:800;line-height:1}
+.logo{font-size:26px}
+nav button{background:none;border:0;color:var(--cla);font:700 15px Barlow,sans-serif;padding:8px;cursor:pointer}
+main{max-width:520px;margin:auto;padding:20px 16px 40px}
+h1{font-size:clamp(56px,17vw,96px);margin:8px 0}
+h2{font-size:34px;margin:0 0 12px}
+.card{background:var(--card);color:var(--txt);border-radius:18px;padding:18px;margin:14px 0}
+.btn{display:block;width:100%;background:var(--mar);color:#fff;border:2px solid var(--cla);border-radius:14px;padding:15px;font:700 19px Barlow,sans-serif;cursor:pointer;margin-top:10px}
+button:focus-visible,input:focus-visible{outline:4px solid var(--cla);outline-offset:2px}
+.foto{width:100%;height:min(60vh,460px);background:var(--cla);border-radius:12px;display:block;object-fit:contain}
+input,textarea{width:100%;font:700 24px Barlow,sans-serif;padding:12px;border:3px solid var(--mar);border-radius:12px;background:#fff;color:var(--mar)}
+textarea{font-size:16px}
+.nota{font-size:clamp(64px,22vw,110px);text-align:center}
+.linha{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:2px solid var(--cla)}
+small{display:block;margin-top:6px}
+@media(min-width:900px){main{max-width:760px}main:has(.jogo){max-width:1100px}header{padding:14px max(16px,calc((100% - 1068px)/2))}.jogo{display:grid;grid-template-columns:3fr 2fr;gap:28px;align-items:center}.jogo .foto{height:max(360px,calc(100vh - 230px))}.jogo .nota{font-size:88px}}
+body{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27240%27%20height%3D%27240%27%20fill%3D%27none%27%20stroke%3D%27%23061B3A%27%20stroke-width%3D%273%27%20opacity%3D%27.8%27%3E%3Cg%20transform%3D%27rotate%28-25%2060%2040%29%27%3E%3Crect%20x%3D%2710%27%20y%3D%2728%27%20width%3D%27100%27%20height%3D%2724%27/%3E%3Cpath%20d%3D%27M20%2028v10M32%2028v6M44%2028v10M56%2028v6M68%2028v10M80%2028v6M92%2028v10%27/%3E%3C/g%3E%3Cpath%20d%3D%27M160%2020l14-4%2030%2070-2%2018-12-14zM30%20190l60%200-60-60zM44%20176h16l-16-16z%27/%3E%3Ccircle%20cx%3D%27196%27%20cy%3D%27150%27%20r%3D%2726%27/%3E%3Crect%20x%3D%27110%27%20y%3D%27170%27%20width%3D%2746%27%20height%3D%2758%27%20transform%3D%27rotate%2812%20133%20199%29%27/%3E%3Cpath%20d%3D%27M118%20185h28M116%20197h28M114%20209h20M120%2090l24%2042h-48zM190%20200a30%2030%200%200%201%2048%200z%27/%3E%3C/svg%3E")}
+.palco{display:flex;gap:6px;align-items:flex-end}.palco>.foto,.palco>.card{flex:1;min-width:0}
+.medidor{width:66px;font-size:12px;line-height:1.2;flex:none;text-align:center;color:var(--txt)}
+.trilho{position:relative;height:240px;margin-top:14px;display:flex;align-items:flex-end;padding-left:4px}
+.trilho>span{position:absolute;left:6px;font:700 13px Barlow,sans-serif}.m500{top:-16px}.m0{bottom:2px}.trilho>span::before{content:"";position:absolute;left:-10px;top:50%;width:8px;border-top:3px solid currentColor}
+.trilho svg{overflow:visible;background:none;flex:none}.acena{transform-origin:0 100%;animation:acena 1.2s ease-in-out infinite alternate}@keyframes acena{from{transform:rotate(-6deg)}to{transform:rotate(12deg)}}
+@media(prefers-reduced-motion:reduce){.acena{animation:none}}
+main h1,main>h2{text-shadow:0 0 6px #FF7900,0 0 12px #FF7900,0 0 18px #FF7900}
+.flag{position:absolute;width:38px;height:52px;border-left:2px solid #000}.flag img{display:block;width:38px;height:26px;object-fit:cover;border:1px solid #000}.flag span{display:block;font-size:34px;line-height:30px}
+.leg{font-size:15px;line-height:1.4;border:2px solid var(--cla);border-radius:10px;padding:8px 10px}
+.medidor small{margin-top:12px}.trilho>span{line-height:14px}.trilho .m500{top:-7px}.trilho .m0{bottom:-7px}
+.rede{text-align:center;text-decoration:none}
+select{font:700 16px Barlow,sans-serif;padding:6px;border-radius:8px}
+@media(max-width:899px){.card.jogo{padding:0 0 14px;margin-left:-16px;margin-right:-16px;border-radius:0}.jogo .foto{border-radius:0}.jogo>div:last-child{padding:0 14px}.jogo>.palco{padding-right:4px}}
+.pc{border-radius:10px;padding:2px 10px}.nota.pc{padding:8px}.verm{background:#c62828;color:#fff}.amar{background:#ffd600;color:#061B3A}.verd{background:#1b7f3b;color:#fff}
+#fogo{font-size:18px}
+.fg{display:flex;flex-direction:column;align-items:center;max-width:110px;text-align:center}.fg small{margin:0;font-size:11px;line-height:1.1;color:#72C7F5}
+.av{width:32px;height:32px;border-radius:50%;object-fit:cover;background:#72C7F5;color:#061B3A;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;flex:none}.quem{display:flex;align-items:center;gap:8px}.tag{margin:0;border:1px solid;border-radius:6px;padding:0 5px;font-size:11px}
+.fw{position:relative;min-width:0}.fw>.foto{width:100%}.palco.fw>.foto{width:auto}.timer{position:absolute;top:8px;left:8px;min-width:30px;padding:2px 7px;border-radius:999px;background:#061B3A;color:#fff;font:700 15px Barlow,sans-serif;text-align:center}@media(max-width:899px){.jogo .foto{object-fit:cover;height:46vh}}
+</style>
+</head>
+<body>
+<header><span class="logo">MEDE QUANTO?</span><span class="fg"><b id="fogo">🔥 0</b><small>Dias consecutivos que você joga</small></span><nav><select id="lg" aria-label="Idioma / Language" onchange="mudar(this.value)" style="font:700 15px Barlow,sans-serif;padding:6px;border-radius:8px;max-width:100%"><option value="pt">🇧🇷 Português (Brasil)</option><option value="en">🇺🇸 English (United States)</option><option value="es">🇪🇸 Español (España)</option><option value="fr">🇫🇷 Français (France)</option></select><button onclick="inicio()">Início</button><button onclick="ranking()">Ranking</button><button onclick="estat()">Estatísticas</button></nav></header>
+<main id="app"></main>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const G={B:['Prédios','altura arquitetônica, com pináculo e sem antenas'],T:['Torres','altura total, com antenas'],M:['Monumentos','do chão ao ponto mais alto'],R:['Rodas-gigantes','altura total'],E:['Estátuas','só a estátua, sem o pedestal'],A:['Aviões','do chão ao topo da cauda']};
+let g;const B=[];
+`#B
+Burj Khalifa|828
+Merdeka 118|679
+Torre de Xangai|632|Shanghai Tower
+Torres Abraj Al Bait|601|The Clock Towers
+Ping An Finance Center|599
+Lotte World Tower|555
+One World Trade Center|541
+Guangzhou CTF Finance Centre|530
+Tianjin CTF Finance Centre|530
+CITIC Tower|528|China Zun
+Taipei 101|508
+Shanghai World Financial Center|492
+International Commerce Centre|484
+Central Park Tower|472
+Lakhta Center|462
+Landmark 81|461
+Torres Petronas|452|Petronas Towers
+Changsha IFS|452|Changsha IFS Tower T1
+Zifeng Tower|450
+Willis Tower|442
+KK100|442
+Guangzhou International Finance Center|439
+111 West 57th Street|435
+One Vanderbilt|427
+432 Park Avenue|426
+Marina 101|425
+Trump Tower de Chicago|423|Trump International Hotel and Tower (Chicago)
+Jin Mao Tower|421
+Two International Finance Centre|415|International Finance Centre (Hong Kong)
+Al Hamra Tower|413
+Princess Tower|413
+23 Marina|392
+CITIC Plaza|390
+Shun Hing Square|384
+Empire State Building|381
+Elite Residence|380
+Central Plaza de Hong Kong|374|Central Plaza (Hong Kong)
+Bank of China Tower|367|Bank of China Tower (Hong Kong)
+Bank of America Tower|366
+St. Regis Chicago|363
+Almas Tower|360
+Emirates Office Tower|355|Emirates Towers
+Aon Center de Chicago|346|Aon Center (Chicago)
+875 North Michigan Avenue|344
+Mercury City Tower|339
+Wilshire Grand Center|335
+Salesforce Tower|326
+Q1 Tower|323|Q1 (building)
+Burj Al Arab|321
+Chrysler Building|319
+The New York Times Building|319
+The Shard|310
+U.S. Bank Tower|310|U.S. Bank Tower (Los Angeles)
+Kingdom Centre|302|Kingdom Centre
+Abeno Harukas|300
+Gran Torre Santiago|300|Gran Torre Costanera
+Eureka Tower|297
+Comcast Center|297
+Yokohama Landmark Tower|296
+Al Faisaliyah Center|267
+Transamerica Pyramid|260
+30 Rockefeller Plaza|259
+Commerzbank Tower|259
+Messeturm|257
+MetLife Building|246
+Prefeitura de Tóquio|243|Tokyo Metropolitan Government Building
+Woolworth Building|241
+Universidade Estatal de Moscou|240|Main building of Moscow State University
+Palácio da Cultura de Varsóvia|237|Palace of Culture and Science
+One Canada Square|235
+Torre Montparnasse|210|Tour Montparnasse
+Turning Torso|190
+30 St Mary Axe|180|30 St Mary Axe
+Mirante do Vale|170
+Edifício Altino Arantes|161
+Torre Glòries|144
+Flatiron Building|87
+#T
+Tokyo Skytree|634
+Canton Tower|604
+CN Tower|553
+Torre Ostankino|540|Ostankino Tower
+Oriental Pearl Tower|468
+Torre Milad|435|Milad Tower
+Kuala Lumpur Tower|421
+Torre de TV de Tianjin|415|Tianjin Radio and Television Tower
+Torre de TV de Kiev|385|Kyiv TV Tower
+Torre de TV de Tashkent|375|Tashkent Tower
+Torre de TV de Almaty|372|Almaty Tower
+Torre de TV de Berlim|368|Fernsehturm Berlin
+Torre de TV de Riga|368|Riga Radio and TV Tower
+The Strat|350|The Strat
+Macau Tower|338
+Tokyo Tower|333
+Torre Eiffel|330|Eiffel Tower
+Sky Tower de Auckland|328|Sky Tower (Auckland)
+Torre de TV de Vilnius|327|Vilnius TV Tower
+Torre de TV de Tallinn|314|Tallinn TV Tower
+Sydney Tower|309
+Olympiaturm|291|Olympic Tower (Munich)
+Torre de Collserola|288|Torre de Collserola
+Donauturm|252
+N Seoul Tower|237|N Seoul Tower
+Tower of the Americas|229
+Torre de TV de Brasília|224|Brasília TV Tower
+Torre de TV de Stuttgart|217|Fernsehturm Stuttgart
+Calgary Tower|191
+Euromast|185
+Space Needle|184
+Reunion Tower|171
+Torre de Blackpool|158|Blackpool Tower
+Kobe Port Tower|108
+#M
+Hassan II, minarete da mesquita|210|Hassan II Mosque
+Gateway Arch|192
+San Jacinto Monument|174
+Sagrada Família|173|Sagrada Família
+Torre Juche|170|Juche Tower
+Monumento a Washington|169|Washington Monument
+Mole Antonelliana|168
+Catedral de Ulm|162|Ulm Minster
+Basílica de Yamoussoukro|158|Basilica of Our Lady of Peace
+Catedral de Colônia|157|Cologne Cathedral
+Catedral de Rouen|151|Rouen Cathedral
+Igreja de São Nicolau, Hamburgo|147|St. Nicholas Church, Hamburg
+Catedral de Estrasburgo|142|Strasbourg Cathedral
+Grande Pirâmide de Gizé|139|Great Pyramid of Giza
+Basílica de São Pedro|137|St. Peter's Basilica
+Pirâmide de Quéfren|136|Pyramid of Khafre
+Catedral de Santo Estêvão, Viena|136|St. Stephen's Cathedral, Vienna
+Monas|132|National Monument (Indonesia)
+Catedral de Salisbury|123|Salisbury Cathedral
+Catedral de Antuérpia|123|Cathedral of Our Lady (Antwerp)
+Spire of Dublin|120|Spire of Dublin
+Catedral de Florença|115|Florence Cathedral
+Catedral de São Paulo, Londres|111|St Paul's Cathedral
+Catedral de Milão|109|Milan Cathedral
+La Giralda|104|Giralda
+Campanário de São Marcos|99|St Mark's Campanile
+Big Ben (Elizabeth Tower)|96|Big Ben
+Sather Tower|94
+Lanterna de Gênova|76|Lighthouse of Genoa
+Taj Mahal|73
+Qutb Minar|73
+Obelisco de Buenos Aires|68|Obelisco de Buenos Aires
+Coluna da Vitória, Berlim|67|Berlin Victory Column
+Monumento à Revolução, México|67|Monumento a la Revolución
+Monumento ao Grande Incêndio|62|Monument to the Great Fire of London
+Scott Monument|61
+Torre de Hércules|55|Tower of Hercules
+Coluna de Nelson|52|Nelson's Column
+Arco do Triunfo|50|Arc de Triomphe
+#R
+High Roller|168|High Roller (Ferris wheel)
+Singapore Flyer|165
+London Eye|135
+Roda-gigante de Viena|65|Wiener Riesenrad
+#E
+Estátua da Unidade|182|Statue of Unity
+Buda do Templo da Primavera|128|Spring Temple Buddha
+Laykyun Sekkya|116
+Guanyin de Nanshan|108|Guanyin of Nanshan
+Ushiku Daibutsu|100
+Sendai Daikannon|100
+Grande Buda da Tailândia|92|Great Buddha of Thailand
+A Mãe Pátria Chama|85|The Motherland Calls
+Mãe Pátria de Kiev|62|Mother Ukraine
+Estátua da Liberdade|46|Statue of Liberty
+Estátua de Gengis Khan|40|Genghis Khan Equestrian Statue
+Buda Tian Tan|34|Tian Tan Buddha
+Cristo de la Concordia|34
+Cristo de Vũng Tàu|32|Christ of Vũng Tàu
+Cristo Redentor|30|Christ the Redeemer (statue)
+Cristo Rei de Almada|28|Sanctuary of Christ the King
+Grande Buda de Kamakura|11|Kōtoku-in
+Davi de Michelangelo|5|David (Michelangelo)
+#A
+Airbus A380|24
+C-5 Galaxy|20|Lockheed C-5 Galaxy
+Boeing 747-8|19
+Antonov An-225|18|Antonov An-225 Mriya
+Airbus A350-900|17|Airbus A350
+Concorde|12
+B-52|12|Boeing B-52 Stratofortress`.split('\n').forEach(l=>{if(l[0]==='#'){g=G[l[1]];return}const [nome,h,t]=l.split('|');B.push({nome,h:+h,t:t||nome,cat:g[0],det:g[1]})});
+const CC='ae my cn sa cn kr us cn cn cn tw cn hk us ru vn my cn cn us cn cn us us us ae us cn hk kw ae ae cn cn us ae hk hk us us ae ae us us ru us us au ae us us gb us sa jp cl au us jp sa us us de de us jp us ru pl gb fr se gb br br es us jp cn ca ru cn ir my cn ua uz kz de lv us mo jp fr nz lt ee au de es at kr us br de ca nl us us gb jp ma us us es kp us it de ci de fr de fr eg va eg at id gb be ie it gb it es it gb us it in in ar de mx gb gb es gb fr us sg gb at in cn mm cn jp jp th ru ua us mn hk bo vn br pt jp it fr us us ua fr fr us'.split(' ');B.forEach((q,n)=>q.cc=CC[n]);
+const emoji=c=>String.fromCodePoint(...[...c.toUpperCase()].map(x=>127397+x.charCodeAt(0)));
+const pais=c=>new Intl.DisplayNames(LOC[lang],{type:'region'}).of(c.toUpperCase());
+const boneco=q=>{const H=+(240*q.h/500).toFixed(1),L=Math.min(22,Math.max(10,H*.256));let t='';for(let y=10;y<228;y+=9)t+=`M23 ${y}h${y%45===10?12:7}`;
+return `<div class="medidor"><div class="trilho">
+<svg height="${H}" width="${L}" preserveAspectRatio="none" viewBox="0 .5 64 249" role="img" aria-label="Régua mascote segurando a bandeira: ${pais(q.cc)}">
+<g stroke="#000" stroke-width="3" fill="none" stroke-linecap="round"><path d="M22 125Q5 132 7 158M29 232v16h-9M43 232v16h9"/><rect x="22" y="2" width="28" height="230" rx="3" fill="#fff"/><path d="${t}" stroke-width="1.5"/></g>
+<g fill="#000"><circle cx="31" cy="62" r="3.5"/><circle cx="43" cy="62" r="3.5"/></g><path d="M29 74q8 9 16 0" fill="none" stroke="#000" stroke-width="2.5"/>
+<path d="M50 125Q64 122 60 108" fill="none" stroke="#000" stroke-width="3"/><circle cx="60" cy="108" r="4.5" fill="#fff" stroke="#000" stroke-width="2"/></svg><div class="flag acena" style="left:${(4+L*.94).toFixed(1)}px;bottom:${(H*.568).toFixed(1)}px"><img src="https://flagcdn.com/w160/${q.cc}.png" alt="" onerror="this.outerHTML='<span>${emoji(q.cc)}</span>'"></div></div>
+<small>${emoji(q.cc)} ${pais(q.cc)}</small></div>`};
+for(let n=B.length-1;n>=0;n--)if(B[n].h>500)B.splice(n,1);
+B.forEach(q=>{if(q.h>=10)q.h=Math.round(q.h/10)*10});
+let Q=[];
+function ordem(seed){let x=0;for(const c of seed)x=(x*31+c.charCodeAt(0))>>>0;const a=[...B];for(let n=a.length-1;n>0;n--){x=(x*1664525+1013904223)>>>0;const k=Math.floor(x/4294967296*(n+1));[a[n],a[k]]=[a[k],a[n]]}return a}
+async function buscar(q){
+ try{const r=await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail%7Cname&pithumbsize=900&titles='+encodeURIComponent(q.t));
+ const p=Object.values((await r.json()).query.pages)[0];
+ return {...q,url:p.thumbnail&&p.thumbnail.source,file:p.pageimage,ok:true}}catch(e){return {...q,ok:false}}
+}
+async function sortear(seed,n=5){const out=[];for(const q of ordem(seed)){const f=await buscar(q);if(!f.ok||f.url)out.push(f);if(out.length===n)break}return out}
+const app=document.getElementById('app');
+const hoje=()=>new Date().toLocaleDateString('sv');
+const fmt=n=>n.toLocaleString(LOC[lang],{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
+const num=n=>n.toLocaleString(LOC[lang]);
+let hist=[];try{hist=JSON.parse(localStorage.getItem('mq-hist'))||[]}catch(e){}
+let r=[],i=0,treino=false,un='m';
+const U={m:['metros',1],ft:['pés',.3048],cm:['centímetros',.01],yd:['jardas',.9144]};
+const media=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const feito=()=>hist.find(x=>x.d===hoje());
+const foto=q=>q.url?`<img class="foto" src="${q.url}" alt="Foto: ${q.nome}">`:'<div class="card">A foto não carregou. Ela só aparece com o site aberto fora do Claude e com internet.</div>';
+function inicio(){
+ sair();
+ acender();
+ const f=feito();
+ app.innerHTML=`<h1>Você tem noção de altura?</h1><div class="card">Olhe a foto, pense no tamanho real e digite a altura em metros.</div>
+ <button class="btn" onclick="jogar(${!!f})">${f?'Jogar de novo':'Jogar agora'}</button><button class="btn" onclick="amigos()">Jogar com amigos</button><button class="btn" onclick="comBots()">Jogar com bots</button>
+ ${f?`<button class="btn" onclick="todos()">Ver resultado do dia</button>`:''}
+ <div class="card"><h2>Como jogar</h2><ol><li>Veja a foto.</li><li>Digite a altura em números inteiros. Toque na unidade para trocar.</li><li>Confirme. Você tem uma tentativa.</li></ol>São 5 perguntas por dia. Quanto mais perto, maior a pontuação (até 100%).</div>
+ <button class="btn" onclick="ranking()">🏆 Ranking</button>`;
+}
+async function jogar(t){
+ treino=t;r=[];
+ app.innerHTML='<div class="card">Carregando as fotos…</div>';
+ Q=await sortear(t?String(Math.random()):hoje());
+ if(!t){try{const s=JSON.parse(localStorage.getItem('mq-parcial'));if(s&&s.d===hoje()&&s.p.length<5)r=s.p}catch(e){}}
+ i=r.length;pergunta();
+}
+function pergunta(){
+ const q=Q[i];
+ app.innerHTML=`<h2>Rodada ${i+1} de 5</h2><div class="card jogo"><div class="palco">${foto(q)}${boneco(q)}</div><div>
+ <p><b>Qual é a altura: ${lang==='pt'?q.nome:q.t}?</b><small>${q.cat}</small></p>
+ <label for="e">Sua estimativa em </label><select id="u" aria-label="Unidade de medida" onchange="un=this.value" style="font:700 14px Barlow,sans-serif;padding:1px 2px;border:1px solid #061B3A;border-radius:6px;background:#72C7F5;color:#061B3A">${Object.keys(U).map(k=>`<option value="${k}"${k===un?' selected':''}>${U[k][0]}</option>`).join('')}</select><input id="e" inputmode="numeric" autocomplete="off">
+ <p id="msg" role="alert"></p><button class="btn" id="ok">Confirmar</button></div></div>`;
+ const e=document.getElementById('e');
+ document.getElementById('ok').onclick=responder;
+ e.onkeydown=ev=>{if(ev.key==='Enter')responder()};
+}
+function responder(){
+ let t=document.getElementById('e').value.trim();
+ const v=Number(t);
+ if(!/^\d+$/.test(t)){document.getElementById('msg').textContent='Digite só números inteiros, sem vírgula nem ponto. Exemplo: 25.';return}
+ const q=Q[i],R=q.h<10?Math.round(q.h/U[un][1]):Math.round(q.h/U[un][1]/10)*10,p=Math.max(0,100*(1-Math.abs(v-R)/R));
+ r.push(p);if(p>=75)som();
+ if(!treino){try{localStorage.setItem('mq-parcial',JSON.stringify({d:hoje(),p:r}))}catch(e){}}
+  if(r.length===5){hist.push({d:hoje(),p:r});try{localStorage.setItem('mq-hist',JSON.stringify(hist))}catch(e){}publicar();acender(true);}
+ app.innerHTML=`<h2>Rodada ${i+1} de 5</h2><div class="card jogo"><div class="palco">${foto(q)}${boneco(q)}</div><div><div class="nota">${fmt(p)}</div>
+ <p>Medida aproximada: <b>${num(R)} ${un}</b>${un==='m'?'':` (${num(q.h)} m)`}<br>Sua estimativa: ${num(v)} ${un}<small><a style="color:inherit" target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/File:${encodeURIComponent(q.file)}">Foto: Wikipédia (autor e licença)</a></small></p>
+ <button class="btn" id="prox">${i<4?'Próxima pergunta':'Ver resultado'}</button></div></div>`;
+ document.getElementById('prox').onclick=()=>{
+  if(++i<5)return pergunta();
+  fim(r);
+ };
+}
+function fim(p){
+ const m=media(p),melhor=Math.max(m,...hist.map(x=>media(x.p)));
+ app.innerHTML=`<h2>${p===r&&treino?'Partida concluída!':'Desafio concluído!'}</h2><div class="card">
+ <div class="nota">${fmt(m)}</div>${p.map((x,n)=>`<div class="linha"><span>Pergunta ${n+1}</span><b>${fmt(x)}</b></div>`).join('')}
+ <p>Melhor pontuação pessoal: <b>${fmt(melhor)}</b></p>
+ <button class="btn" id="comp">Compartilhar resultado</button><div id="out"></div><button class="btn" onclick="jogar(true)">Jogar de novo</button></div>`;
+ document.getElementById('comp').onclick=()=>{
+  const txt=trad(`MEDE QUANTO? Fiz ${fmt(m)}. Qual será sua pontuação?`);
+  const link=/^https?:/.test(location.protocol)&&!/claude/.test(location.hostname)?location.href.split('#')[0]:'';
+  const t=encodeURIComponent(txt),u=encodeURIComponent(link),full=link?txt+' '+link:txt;
+  const out=document.getElementById('out');
+  const a=(nome,href)=>`<a class="btn rede" target="_blank" rel="noopener" href="${href}">${nome}</a>`;
+  out.innerHTML=a('WhatsApp','https://wa.me/?text='+encodeURIComponent(full))+a('Telegram',`https://t.me/share/url?url=${u||t}${u?'&text='+t:''}`)+a('X',`https://twitter.com/intent/tweet?text=${encodeURIComponent(full)}`)+(link?a('Facebook','https://www.facebook.com/sharer/sharer.php?u='+u):'')+(navigator.share?'<button class="btn" id="mais">Instagram e outros apps</button>':'')+'<button class="btn" id="copiar">Copiar texto</button><div id="aviso" role="status"></div>';
+  const mais=document.getElementById('mais');
+  if(mais)mais.onclick=()=>navigator.share({text:full}).catch(()=>{});
+  document.getElementById('copiar').onclick=async()=>{
+   const av=document.getElementById('aviso');
+   try{await navigator.clipboard.writeText(full);av.textContent='Resultado copiado.'}
+   catch(e){av.innerHTML='<p>Selecione e copie o texto:</p><textarea rows="3" readonly></textarea>';av.lastChild.value=full;av.lastChild.select()}
+  };
+ };
+}
+function todos(){
+ app.innerHTML='<h2>Resultados de hoje</h2>'+(feito()?'':'<div class="card">Um novo dia começou. Ainda não há resultados hoje.</div>')+hist.filter(x=>x.d===hoje()).map((x,n)=>`<div class="card"><div class="linha"><b>Partida ${n+1} · ${x.d.split('-').reverse().join('/')}</b><b>${fmt(media(x.p))}</b></div>${x.p.map((v,k)=>`<div class="linha"><span>Pergunta ${k+1}</span><span>${fmt(v)}</span></div>`).join('')}</div>`).reverse().join('')+'<button class="btn" onclick="jogar(true)">Jogar de novo</button>';
+ scrollTo(0,0);
+}
+function acender(jogou){
+ let n=0;try{let f=JSON.parse(localStorage.getItem('mq-fogo2'))||{};const h=hoje(),o=new Date();o.setDate(o.getDate()-1);const on=o.toLocaleDateString('sv');
+ if(jogou&&f.d!==h){f={d:h,n:f.d===on?f.n+1:1};localStorage.setItem('mq-fogo2',JSON.stringify(f))}
+ n=f.d===h||f.d===on?f.n:0}catch(e){}
+ document.getElementById('fogo').textContent='🔥 '+n;
+}
+const vitorias=()=>{try{return JSON.parse(localStorage.getItem('mq-amigos'))||{}}catch(e){return {}}};
+// Cole aqui o endereço do Realtime Database (sem barra no final)
+const DB='';
+const ler=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+const gravar=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+function uid(){let u=ler('mq-uid');if(!u){u=Math.random().toString(36).slice(2,12);gravar('mq-uid',u)}return u}
+async function publicar(){const n=ler('mq-nome'),f=feito();if(!DB||!n||!f)return;try{await fetch(`${DB}/rank/${f.d}/${uid()}.json`,{method:'PUT',body:JSON.stringify({n,m:media(f.p),f:ler('mq-foto')})})}catch(e){}}
+const NB='Ana Bruno Carla Diego Elisa Felipe Gabi Hugo Iara João Kaio Lara Marcos Nina Otávio Paula Rafa Sofia Tiago Vitória'.split(' ');
+function bots(q,seed){let x=0;for(const c of seed)x=(x*31+c.charCodeAt(0))>>>0;return Array.from({length:q},(_,k)=>{x=(x*1664525+1013904223)>>>0;return {n:`${NB[k%20]} ${Math.floor(k/20)+1}`,m:20+x/4294967296*70,bot:true}})}
+function avatar(x){return /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.f||'')?`<img class="av" src="${x.f}" alt="">`:`<i class="av">${esc(String(x.n)[0]||'?')}</i>`}
+const top100=(o,seed)=>{const l=Object.values(o);return l.concat(bots(Math.max(0,100-l.length),seed)).sort((a,b)=>b.m-a.m).slice(0,100).map((x,k)=>`<div class="linha"><span class="quem">${k+1}º ${avatar(x)} ${esc(x.n)}</span><b>${fmt(+x.m)}</b></div>`).join('')};
+async function mundial(){
+ const el=$('glob');el.innerHTML='<p>Carregando…</p>';
+ const dias=[...Array(7)].map((_,k)=>{const o=new Date();o.setDate(o.getDate()-k);return o.toLocaleDateString('sv')});
+ let res=dias.map(()=>({})),aviso='';
+ if(DB){await publicar();try{res=await Promise.all(dias.map(async d=>{const r=await fetch(`${DB}/rank/${d}.json`);if(!r.ok)throw 0;return (await r.json())||{}}))}catch(e){aviso='Não foi possível carregar o ranking.'}}
+ else{aviso='O ranking on-line ainda não foi ativado.';hist.forEach(h=>{const k=dias.indexOf(h.d);if(k>=0&&!res[k].eu)res[k].eu={n:ler('mq-nome')||'Você',m:media(h.p),f:ler('mq-foto')}})}
+ const semana={};res.forEach(d=>Object.entries(d).forEach(([id,x])=>{if(!semana[id]||x.m>semana[id].m)semana[id]=x}));
+ el.innerHTML=`<p>${aviso}</p><p><small>O ranking é completado com jogadores virtuais.</small></p><h2>Hoje</h2>${top100(res[0],dias[0])}<h2 style="margin-top:20px">Semana</h2>${top100(semana,'s'+dias[0])}`;
+}
+function foto100(input){
+ const arq=input.files[0];if(!arq)return;const img=new Image(),url=URL.createObjectURL(arq);
+ img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=64;const l=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-l)/2,(img.height-l)/2,l,l,0,0,64,64);gravar('mq-foto',c.toDataURL('image/jpeg',.7));URL.revokeObjectURL(url);ranking()};
+ img.src=url;
+}
+function salvarNome(){const n=$('apelido').value.trim().slice(0,16);if(!n)return;gravar('mq-nome',n);mundial()}
+function ranking(){
+ sair();
+ const o=new Date();o.setDate(o.getDate()-6);const ini=o.toLocaleDateString('sv');
+ const lin=(a,b)=>`<div class="linha"><span>${a}</span><b>${b}</b></div>`;
+ const top=l=>l.map(x=>({d:x.d,m:media(x.p)})).sort((a,b)=>b.m-a.m).slice(0,5).map((x,k)=>lin(`${k+1}º · ${x.d.split('-').reverse().join('/')}`,fmt(x.m))).join('')||'<p>Ainda não há partidas.</p>';
+ const am=Object.entries(vitorias()).sort((a,b)=>b[1]-a[1]).map(([n,v],k)=>lin(`${k+1}º ${esc(n)}`,'🏆 '+v)).join('')||'<p>Ainda não há partidas.</p>';
+ app.innerHTML=`<h2>Ranking</h2><div class="card"><h2>Todos os jogadores</h2><label for="apelido">Seu nome</label><input id="apelido" maxlength="16" oninput="gravar('mq-nome',this.value.trim())" value="${esc(ler('mq-nome'))}"><p><label for="fp">Foto de perfil</label> ${ler('mq-foto')?avatar({n:'',f:ler('mq-foto')}):''}<br><input type="file" id="fp" accept="image/*" onchange="foto100(this)" style="max-width:100%"></p><button class="btn" onclick="salvarNome()">Entrar no ranking</button><p>Vale a primeira partida do dia.</p><div id="glob"></div></div><div class="card"><h2>Meus melhores de hoje</h2>${top(hist.filter(x=>x.d===hoje()))}</div><div class="card"><h2>Meus melhores da semana</h2>${top(hist.filter(x=>x.d>=ini))}</div><div class="card"><h2>Vitórias com amigos</h2>${am}</div>`;
+ mundial();
+}
+function estat(){
+ sair();
+ const m=hist.map(x=>media(x.p));
+ const l=(a,b)=>`<div class="linha"><span>${a}</span><b>${b}</b></div>`;
+ app.innerHTML=`<h2>Minhas estatísticas</h2><div class="card">${m.length?
+ l('Melhor pontuação',fmt(Math.max(...m)))+l('Média geral',fmt(media(m)))+l('Partidas concluídas',m.length)+l('Respostas com 100%',hist.flatMap(x=>x.p).filter(x=>x===100).length)+'<h2 style="margin-top:20px">Histórico</h2>'+hist.slice(-14).reverse().map(x=>l(x.d.split('-').reverse().join('/'),fmt(media(x.p)))).join('')
+ :'Jogue o desafio de hoje para ver sua evolução aqui.'}</div>`;
+}
+let S=null;
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+const tela=h=>{app.innerHTML=h};
+function sair(){if(!S)return;clearInterval(S.rel);clearTimeout(S.lim);const p=S.peer;S=null;if(p)p.destroy()}
+function amigos(msg=''){
+ sair();
+ const sel=(id,ops,suf,d)=>`<select id="${id}">${ops.map(v=>`<option value="${v}"${v===d?' selected':''}>${v} ${suf}</option>`).join('')}</select>`;
+ tela(`<h2>Jogar com amigos</h2><div class="card"><p role="alert">${msg}</p><label for="nm">Seu nome</label><input id="nm" maxlength="16"></div>
+ <div class="card"><h2>Criar sala</h2><p><span>Tempo por pergunta</span> ${sel('tp',[15,30,45,60],'s',30)}</p><p><span>Quantidade de perguntas</span> ${sel('qt',[3,5,10,15],'',5)}</p><button class="btn" onclick="criar()">Criar sala</button></div>
+ <div class="card"><h2>Entrar em uma sala</h2><label for="cod">Código da sala</label><input id="cod" maxlength="5" autocapitalize="characters" autocomplete="off"><button class="btn" onclick="entrar()">Entrar</button></div>`);
+}
+const nome=()=>$('nm').value.trim()||'Jogador';
+const falhou=()=>amigos('Não foi possível conectar. Confira o código e a internet. O modo com amigos só funciona no site hospedado.');
+function criar(){
+ if(!window.Peer)return falhou();
+ const n=nome(),sec=+$('tp').value,qt=+$('qt').value,A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+ const code=[...A].map(c=>[Math.random(),c]).sort((a,b)=>a[0]-b[0]).slice(0,5).map(x=>x[1]).join('');
+ tela('<div class="card">Criando a sala…</div>');
+ const eu=S={host:true,code,sec,qt,i:-1,j:{eu:{n,soma:0}},c:{},peer:new Peer('medequanto-'+code)};
+ eu.peer.on('open',()=>{if(S===eu)sala()});
+ eu.peer.on('error',()=>{if(S===eu)falhou()});
+ eu.peer.on('connection',c=>{
+  c.on('data',m=>{if(S!==eu)return;
+   if(m.k==='oi'){if(eu.i>=0||eu.ini){c.send({k:'cheia'});return}eu.c[c.peer]=c;eu.j[c.peer]={n:String(m.n).slice(0,16),soma:0};sala()}
+   if(m.k==='pronto'&&!eu.ini&&eu.j[c.peer]){eu.j[c.peer].ok=true;sala()}
+   if(m.k==='r')anotar(c.peer,m.i,m.p)});
+  c.on('close',()=>{if(S!==eu||!eu.j[c.peer])return;delete eu.c[c.peer];delete eu.j[c.peer];if(!eu.ini)sala();else if(eu.aberta)conferir()});
+ });
+}
+function entrar(){
+ if(!window.Peer)return falhou();
+ const n=nome(),code=$('cod').value.trim().toUpperCase();if(!code)return;
+ tela('<div class="card">Entrando na sala…</div>');
+ const eu=S={host:false,peer:new Peer()};
+ eu.peer.on('error',()=>{if(S===eu)falhou()});
+ eu.peer.on('open',()=>{const c=eu.con=eu.peer.connect('medequanto-'+code,{reliable:true});
+  c.on('open',()=>c.send({k:'oi',n}));
+  c.on('data',m=>{if(S===eu)receber(m)});
+  c.on('close',()=>{if(S===eu&&!eu.acabou)amigos('A sala foi encerrada.')})});
+}
+function enviar(m){Object.values(S.c).forEach(c=>c.send(m));receber(m)}
+const NIV={'Fácil':[20,60],'Intermediário':[50,80],'Difícil':[75,93],'Impossível':[97,100]};
+function comBots(){sair();tela(`<h2>Jogar com bots</h2><div class="card">Escolha o nível.${Object.keys(NIV).map(n=>`<button class="btn" onclick="iniciarBots('${n}')">${n}</button>`).join('')}</div>`)}
+async function iniciarBots(n){
+ const eu=S={host:true,ini:true,bots:NIV[n],sec:30,qt:5,i:-1,c:{},j:{eu:{n:ler('mq-nome')||'Você',soma:0},b1:{n:'Bot Ana',soma:0},b2:{n:'Bot Léo',soma:0},b3:{n:'Bot Bia',soma:0}}};
+ tela('<div class="card">Carregando as fotos…</div>');
+ const q=await sortear(String(Math.random()),eu.qt);if(S!==eu)return;eu.qs=q;proxima();
+}
+function sala(){enviar({k:'sala',code:S.code,sec:S.sec,qt:S.qt,nomes:Object.entries(S.j).map(([id,x])=>({n:x.n,ok:!!x.ok,h:id==='eu'}))})}
+function pronto(){S.pronto=true;S.con.send({k:'pronto'});$('bp').disabled=true}
+async function comecar(){
+ const eu=S;if(eu.ini||Object.keys(eu.j).length<2||Object.entries(eu.j).some(([id,x])=>id!=='eu'&&!x.ok))return;eu.ini=true;tela('<div class="card">Carregando as fotos…</div>');
+ const q=await sortear(String(Math.random()),eu.qt);if(S!==eu)return;
+ eu.qs=q;proxima();
+}
+function proxima(){
+ S.i++;if(S.i>=S.qs.length)return enviar({k:'fim',t:placar()});
+ S.resp={};S.aberta=true;
+ if(S.bots){const [a,b]=S.bots;Object.keys(S.j).forEach(id=>{if(id!=='eu')S.resp[id]=a+Math.random()*(b-a)})}
+ enviar({k:'q',i:S.i,total:S.qs.length,sec:S.sec,q:S.qs[S.i]});
+ S.lim=setTimeout(fechar,S.sec*1000+2000);
+}
+function anotar(id,i,p){if(!S.aberta||i!==S.i||!S.j[id]||id in S.resp)return;S.resp[id]=Math.min(100,Math.max(0,+p||0));conferir()}
+function conferir(){if(Object.keys(S.j).every(id=>id in S.resp))fechar()}
+function fechar(){
+ if(!S||!S.aberta)return;S.aberta=false;clearTimeout(S.lim);
+ for(const id in S.j)S.j[id].soma+=S.resp[id]||0;
+ enviar({k:'res',q:S.qs[S.i],t:placar()});
+ S.lim=setTimeout(proxima,5000);
+}
+const placar=()=>Object.entries(S.j).map(([id,x])=>({n:x.n,h:id==='eu',m:x.soma/(S.i<S.qs.length?S.i+1:S.qs.length)})).sort((a,b)=>b.m-a.m);
+const tabela=t=>t.map((x,n)=>`<div class="linha"><span>${n+1}. ${x.h?'👑 ':''}${esc(x.n)}</span><b>${fmt(x.m)}</b></div>`).join('');
+function receber(m){
+ clearInterval(S.rel);
+ if(m.k==='cheia')return amigos('A partida desta sala já começou.');
+ if(m.k==='sala')tela(`<h2>Sala de espera</h2><div class="card"><span>Código da sala</span><div class="nota">${esc(m.code)}</div><p>⏱ ${+m.sec} s · ❓ ${+m.qt}</p>${m.nomes.map(x=>`<div class="linha"><span>${x.h?'👑 ':''}${esc(x.n)}</span>${x.ok?'<b>✅ <span>Pronto</span></b>':''}</div>`).join('')}${S.host?`<button class="btn" onclick="comecar()"${m.nomes.length<2||m.nomes.slice(1).some(x=>!x.ok)?' disabled style="opacity:.5"':''}>Começar jogo</button>`:`<button class="btn" id="bp" onclick="pronto()"${S.pronto?' disabled style="opacity:.5"':''}>Estou Pronto</button>`}<p>${m.nomes.length<2?'Aguardando pelo menos 2 jogadores.':m.nomes.slice(1).some(x=>!x.ok)?'Aguardando todos ficarem prontos.':S.host?'':'Aguardando quem criou a sala começar.'}</p></div>`);
+ if(m.k==='q'){
+  const q=m.q,i=m.i;let resta=m.sec,foi=false;
+  tela(`<h2>Rodada ${i+1} / ${m.total}</h2><div class="card jogo"><div class="fw">${foto(q)}<span class="timer" id="rel">${resta}</span></div><div><p><b>Qual é a altura: ${lang==='pt'?q.nome:q.t}?</b><small>${q.cat}</small></p><label for="e">Sua estimativa em metros</label><input id="e" inputmode="numeric" autocomplete="off"><button class="btn" id="ok">Confirmar</button></div></div>`);
+  const mandar=fim=>{
+   const t=$('e').value.trim(),ok=/^\d+$/.test(t);if(foi||(!ok&&!fim))return;foi=true;
+   const p=ok?Math.max(0,100*(1-Math.abs(+t-q.h)/q.h)):0;
+   S.meu=p;$('ok').disabled=true;$('ok').textContent='Aguardando os outros jogadores…';$('e').disabled=true;
+   if(S.host)anotar('eu',i,p);else S.con.send({k:'r',i,p});
+  };
+  $('ok').onclick=()=>mandar(false);
+  const fimEm=Date.now()+m.sec*1000;
+  S.rel=setInterval(()=>{resta=Math.max(0,Math.ceil((fimEm-Date.now())/1000));$('rel').textContent=resta;if(!resta){clearInterval(S.rel);mandar(true)}},250);
+ }
+ if(m.k==='res'&&S.meu>=75)som();
+ if(m.k==='res')tela(`<h2>Placar</h2><div class="card jogo"><div class="palco fw">${foto(m.q)}${boneco(m.q)}<span class="timer" id="seg">5</span></div><div><p><span>Medida aproximada: </span><b>${num(m.q.h)} m</b></p>${tabela(m.t)}</div></div>`);
+ if(m.k==='res'){let n=5;S.rel=setInterval(()=>{const e=$('seg');if(e&&n>0)e.textContent=--n},1000)}
+ if(m.k==='fim'){S.acabou=true;acender(true);const v=vitorias();m.t.filter(x=>!S.bots&&x.m===m.t[0].m).forEach(x=>v[x.n]=(Object.hasOwn(v,x.n)?v[x.n]:0)+1);try{localStorage.setItem('mq-amigos',JSON.stringify(v))}catch(e){}const top=m.t.filter(x=>x.m===m.t[0].m).map(x=>esc(x.n)).join(' + ');tela(`<h2>Fim de jogo</h2><div class="card"><div class="nota">🏆</div><h2>${top}</h2>${tabela(m.t)}<button class="btn" onclick="${S.bots?'comBots':'amigos'}()">Jogar de novo</button></div>`)}
+}
+let lang='pt';try{lang=localStorage.getItem('mq-lang')||'pt'}catch(e){}
+const LOC={pt:'pt-BR',en:'en-US',es:'es-ES',fr:'fr-FR'};
+const TX=`Você tem noção de altura?|Do you have a sense of height?|¿Tienes noción de la altura?|Avez-vous le sens des hauteurs ?
+Olhe a foto, pense no tamanho real e digite a altura em metros.|Look at the photo, think of the real size and enter the height.|Mira la foto, piensa en el tamaño real y escribe la altura.|Regardez la photo, imaginez la taille réelle et saisissez la hauteur.
+Jogar de novo|Play again|Jugar de nuevo|Rejouer
+Jogar agora|Play now|Jugar ahora|Jouer
+Ver resultado do dia|See today’s results|Ver resultados de hoy|Résultats du jour
+Ver resultado|See result|Ver resultado|Voir le résultat
+Como jogar|How to play|Cómo jugar|Comment jouer
+Veja a foto.|Look at the photo.|Mira la foto.|Regardez la photo.
+Digite a altura em números inteiros. Toque na unidade para trocar.|Enter the height in whole numbers. Tap the unit to change it.|Escribe la altura en números enteros. Toca la unidad para cambiarla.|Saisissez un nombre entier. Touchez l’unité pour la changer.
+Confirme. Você tem uma tentativa.|Confirm. You get one try.|Confirma. Tienes un intento.|Validez. Vous avez un seul essai.
+São 5 perguntas por dia. Quanto mais perto, maior a pontuação (até 100%).|5 questions a day. The closer you are, the higher the score (up to 100%).|5 preguntas al día. Cuanto más cerca, más puntos (hasta 100%).|5 questions par jour. Plus vous êtes près, plus le score est élevé (jusqu’à 100 %).
+Diário, semanal e entre amigos: em breve.|Daily, weekly and friends: coming soon.|Diario, semanal y entre amigos: pronto.|Jour, semaine et entre amis : bientôt.
+Carregando as fotos…|Loading photos…|Cargando las fotos…|Chargement des photos…
+A foto não carregou. Ela só aparece com o site aberto fora do Claude e com internet.|The photo did not load. It only appears outside Claude, with internet.|La foto no se cargó. Solo aparece fuera de Claude y con internet.|La photo n’a pas chargé. Elle s’affiche hors de Claude, avec internet.
+Rodada |Round |Ronda |Manche 
+ de 5| of 5| de 5| sur 5
+Qual é a altura: |How tall is it: |¿Qué altura tiene: |Quelle est la hauteur : 
+. Considere |. Count |. Considera |. Comptez 
+altura arquitetônica, com pináculo e sem antenas|architectural height, with spire, without antennas|altura arquitectónica, con aguja y sin antenas|hauteur architecturale, flèche comprise, sans antennes
+altura total, com antenas|total height, with antennas|altura total, con antenas|hauteur totale, antennes comprises
+do chão ao ponto mais alto|from the ground to the highest point|del suelo al punto más alto|du sol au point le plus haut
+só a estátua, sem o pedestal|the statue only, without pedestal|solo la estatua, sin pedestal|la statue seule, sans piédestal
+do chão ao topo da cauda|from the ground to the top of the tail|del suelo a la punta de la cola|du sol au sommet de la dérive
+altura total|total height|altura total|hauteur totale
+Prédios|Buildings|Edificios|Immeubles
+Torres|Towers|Torres|Tours
+Monumentos|Monuments|Monumentos|Monuments
+Rodas-gigantes|Ferris wheels|Norias|Grandes roues
+Estátuas|Statues|Estatuas|Statues
+Aviões|Aircraft|Aviones|Avions
+Sua estimativa em |Your estimate in |Tu estimación en |Votre estimation en 
+metros|meters|metros|mètres
+centímetros|centimeters|centímetros|centimètres
+pés|feet|pies|pieds
+jardas|yards|yardas|yards
+Confirmar|Confirm|Confirmar|Valider
+Digite só números inteiros, sem vírgula nem ponto. Exemplo: 25.|Whole numbers only, no commas or dots. Example: 25.|Solo números enteros, sin comas ni puntos. Ejemplo: 25.|Nombres entiers seulement, sans virgule ni point. Exemple : 25.
+A régua mostra a altura aproximada deste item|The ruler shows this item’s approximate height|La regla muestra la altura aproximada de este objeto|La règle montre la hauteur approximative
+ numa linha de 0 a 500 m. Na metade da linha são 250 m.| on a 0 to 500 m line. Halfway is 250 m.| en una línea de 0 a 500 m. La mitad son 250 m.| sur une ligne de 0 à 500 m. La moitié vaut 250 m.
+Medida aproximada: |Approximate height: |Medida aproximada: |Hauteur approximative : 
+Sua estimativa: |Your estimate: |Tu estimación: |Votre estimation : 
+Foto: Wikipédia (autor e licença)|Photo: Wikipedia (author and license)|Foto: Wikipedia (autor y licencia)|Photo : Wikipédia (auteur et licence)
+Próxima pergunta|Next question|Siguiente pregunta|Question suivante
+Partida concluída!|Game over!|¡Partida terminada!|Partie terminée !
+Desafio concluído!|Challenge complete!|¡Desafío completado!|Défi terminé !
+Pergunta |Question |Pregunta |Question 
+Melhor pontuação pessoal: |Personal best: |Mejor puntuación: |Meilleur score : 
+Compartilhar resultado|Share result|Compartir resultado|Partager
+Resultado copiado.|Result copied.|Resultado copiado.|Résultat copié.
+Selecione e copie o texto:|Select and copy the text:|Selecciona y copia el texto:|Sélectionnez et copiez le texte :
+Resultados de hoje|Today’s results|Resultados de hoy|Résultats du jour
+Um novo dia começou. Ainda não há resultados hoje.|A new day has started. No results yet.|Empezó un nuevo día. Aún no hay resultados.|Nouveau jour. Pas encore de résultats.
+Partida |Game |Partida |Partie 
+Minhas estatísticas|My stats|Mis estadísticas|Mes statistiques
+Estatísticas|Stats|Estadísticas|Statistiques
+Início|Home|Inicio|Accueil
+Melhor pontuação|Best score|Mejor puntuación|Meilleur score
+Média geral|Average|Promedio|Moyenne
+Partidas concluídas|Games played|Partidas jugadas|Parties jouées
+Respostas com 100%|100% answers|Respuestas con 100%|Réponses à 100 %
+Histórico|History|Historial|Historique
+Jogue o desafio de hoje para ver sua evolução aqui.|Play today’s challenge to see your progress.|Juega el desafío de hoy para ver tu progreso.|Jouez le défi du jour pour voir vos progrès.
+ Fiz | I scored | Hice | J’ai fait 
+A bandeira mostra o país onde o item fica ou onde foi criado.|The flag shows the country where the item is located or was created.|La bandera muestra el país donde está o se creó el objeto.|Le drapeau indique le pays où l’objet se trouve ou a été créé.
+Instagram e outros apps|Instagram and other apps|Instagram y otras apps|Instagram et autres applis
+Copiar texto|Copy text|Copiar texto|Copier le texte
+Jogar com amigos|Play with friends|Jugar con amigos|Jouer entre amis
+Seu nome|Your name|Tu nombre|Votre nom
+Criar sala|Create room|Crear sala|Créer un salon
+Tempo por pergunta|Time per question|Tiempo por pregunta|Temps par question
+Quantidade de perguntas|Number of questions|Cantidad de preguntas|Nombre de questions
+Entrar em uma sala|Join a room|Entrar en una sala|Rejoindre un salon
+Código da sala|Room code|Código de sala|Code du salon
+Entrar|Join|Entrar|Rejoindre
+Sala de espera|Waiting room|Sala de espera|Salle d’attente
+Começar jogo|Start game|Empezar juego|Lancer la partie
+Estou Pronto|I’m ready|Estoy listo|Je suis prêt
+Aguardando todos ficarem prontos.|Waiting for everyone to be ready.|Esperando a que todos estén listos.|En attente que tous soient prêts.
+Pronto|Ready|Listo|Prêt
+Aguardando pelo menos 2 jogadores.|Waiting for at least 2 players.|Esperando al menos 2 jugadores.|En attente d’au moins 2 joueurs.
+Aguardando quem criou a sala começar.|Waiting for the host to start.|Esperando que empiece el anfitrión.|En attente du créateur.
+Aguardando os outros jogadores…|Waiting for the other players…|Esperando a los demás…|En attente des autres…
+Aguardando quem criou a sala continuar.|Waiting for the host.|Esperando al anfitrión.|En attente du créateur.
+Ver vencedor|See the winner|Ver ganador|Voir le vainqueur
+Fim de jogo|Game over|Fin del juego|Fin de partie
+Placar|Scoreboard|Marcador|Classement
+Vitórias com amigos|Wins with friends|Victorias con amigos|Victoires entre amis
+Ainda não há partidas.|No games yet.|Aún no hay partidas.|Aucune partie.
+Hoje|Today|Hoy|Aujourd’hui
+Semana|Week|Semana|Semaine
+Dias consecutivos que você joga|Days in a row you play|Días consecutivos que juegas|Jours consécutifs de jeu
+Todos os jogadores|All players|Todos los jugadores|Tous les joueurs
+Entrar no ranking|Join the ranking|Entrar en el ranking|Rejoindre le classement
+Vale a primeira partida do dia.|Your first game of the day counts.|Cuenta la primera partida del día.|La première partie du jour compte.
+Meus melhores de hoje|My best today|Mis mejores de hoy|Mes meilleurs du jour
+Meus melhores da semana|My best this week|Mis mejores de la semana|Mes meilleurs de la semaine
+O ranking on-line ainda não foi ativado.|Online ranking is not active yet.|El ranking en línea aún no está activo.|Le classement en ligne n’est pas encore actif.
+Foto de perfil|Profile photo|Foto de perfil|Photo de profil
+Jogar com bots|Play against bots|Jugar contra bots|Jouer contre des bots
+Escolha o nível.|Choose a level.|Elige el nivel.|Choisissez le niveau.
+Fácil|Easy|Fácil|Facile
+Intermediário|Intermediate|Intermedio|Intermédiaire
+Difícil|Hard|Difícil|Difficile
+Impossível|Impossible|Imposible|Impossible
+O ranking é completado com jogadores virtuais.|The ranking is filled with virtual players.|El ranking se completa con jugadores virtuales.|Le classement est complété par des joueurs virtuels.
+Qual será sua pontuação?|What will you score?|¿Cuál será tu puntuación?|Quel sera votre score ?`.split('\n').map(l=>l.split('|')).sort((a,b)=>b[0].length-a[0].length);
+function trad(t){const k=['pt','en','es','fr'].indexOf(lang);if(k<1)return t;const out=[];TX.forEach((r,n)=>{if(t.includes(r[0])){t=t.split(r[0]).join('\u0001'+out.length+'\u0002');out.push(r[k])}});return t.replace(/\u0001(\d+)\u0002/g,(m,n)=>out[n])}
+function traduzir(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement.closest('script,#lg'))continue;if(n._t!==n.nodeValue)n._o=n.nodeValue;n.nodeValue=n._t=trad(n._o)}document.documentElement.lang=LOC[lang]}
+function mudar(v){lang=v;try{localStorage.setItem('mq-lang',v)}catch(e){}traduzir()}
+document.getElementById('lg').value=lang;
+new MutationObserver(traduzir).observe(document.body,{childList:true,subtree:true});
+let ac;
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}return ac}
+document.addEventListener('pointerdown',audio);
+function som(){const a=audio();if(!a)return;[660,880,1320].forEach((f,n)=>{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+n*.12;o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.26)})}
+function colorir(){app.querySelectorAll('.nota,.linha>b,.linha>span').forEach(el=>{const m=el.textContent.trim().match(/^([\d.,]+)\s?%$/);if(!m)return;const v=parseFloat(m[1].replace(',','.'));el.classList.add('pc',v<25?'verm':v<75?'amar':'verd')})}
+new MutationObserver(colorir).observe(app,{childList:true,subtree:true});
+inicio();traduzir();
+</script>
+</body>
+</html>
